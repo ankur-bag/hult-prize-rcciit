@@ -1,16 +1,15 @@
-export const TEAM = [
-  {
-    name: 'Anubhab Das',
-    role: 'Campus Director',
-    img: '/squad/member1.JPG',
-    linkedin: 'www.linkedin.com/in/anubhab-das-79109432b',
-    quote: 'Empowering the next generation to create meaningful change',
-  },
-  {
-    name: 'Tamagno Roy',
-    role: 'Deputy Campus Director',
-    img: '/squad/member2.jpg',
-    linkedin: 'https://www.linkedin.com/in/tamo2005/',
-    quote: 'All the best things are wild and free',
-  },
+type Member = {
+  name: string;
+  role: string;
+  img?: string; // e.g. '/squad/sraman.webp'
+  linkedin?: string;
+  quote?: string;
+};
+
+export const TEAM: Member[] = [
+  { name: 'Sraman Pati', role: 'Campus Director', img: '/squad/sraman.webp' },
+  { name: 'Kasturi Bhattacharya', role: 'Deputy Campus Director' },
 ];
+
+export const EMAIL = 'hultprizercciit@gmail.com';
+export const MAILTO = `https://mail.google.com/mail/?view=cm&fs=1&to=${EMAIL}`;

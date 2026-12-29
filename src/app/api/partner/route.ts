@@ -1,25 +1,35 @@
 import { NextResponse } from "next/server";
-import { Resend } from "resend";
-
-const resend = new Resend(process.env.RESEND_API_KEY);
+import nodemailer from "nodemailer";
+import { EMAIL } from "../../../utils/data";
 
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { name, organization, email, type, message } = body;
+    const field = (key: string, max: number) => String(body?.[key] ?? "").trim().slice(0, max);
+    const name = field("name", 100);
+    const organization = field("organization", 150);
+    const email = field("email", 200);
+    if (!name || !organization || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return NextResponse.json({ success: false }, { status: 400 });
+    }
 
-    await resend.emails.send({
-      from: "Hult Prize RCCIIT <onboarding@resend.dev>",
-      to: ["hultprizercciit@gmail.com"], // YOUR EMAIL
+    // Gmail accepts mail only from a signed-in account: the chapter's inbox writes to itself.
+    const pass = process.env.GMAIL_APP_PASSWORD?.replace(/\s/g, ""); // Google shows it in groups of four
+    if (!pass) throw new Error("GMAIL_APP_PASSWORD is not set (see .env.local)");
+
+    // Plain text, so visitor input can never inject HTML into the inbox.
+    await nodemailer.createTransport({ service: "gmail", auth: { user: EMAIL, pass } }).sendMail({
+      from: { name: "Hult Prize RCCIIT website", address: EMAIL },
+      to: EMAIL,
+      replyTo: email,
       subject: "New Partnership Proposal – Hult Prize RCCIIT",
-      html: `
-        <h2>New Partnership Proposal</h2>
-        <p><strong>Name:</strong> ${name}</p>
-        <p><strong>Organization:</strong> ${organization}</p>
-        <p><strong>Email:</strong> ${email}</p>
-        <p><strong>Partnership Type:</strong> ${type}</p>
-        <p><strong>Message:</strong><br/>${message}</p>
-      `,
+      text: [
+        `Name: ${name}`,
+        `Organization: ${organization}`,
+        `Email: ${email}`,
+        `Partnership type: ${field("type", 50)}`,
+        `Message:\n${field("message", 5000)}`,
+      ].join("\n"),
     });
 
     return NextResponse.json({ success: true });

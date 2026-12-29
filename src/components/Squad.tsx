@@ -1,73 +1,40 @@
-"use client";
-import React, { useState } from 'react';
-import Image from 'next/image';
-import { Linkedin } from 'lucide-react';
-import { TEAM } from '../utils/data';
+import React from "react";
+import Image from "next/image";
+import { Linkedin } from "lucide-react";
+import { TEAM } from "../utils/data";
 
 export default function Squad() {
-  const [hoveredId, setHoveredId] = useState<number | null>(null);
-
-  // Fallback if TEAM is undefined/empty
-  const safeTeam = TEAM || [];
-
   return (
-    <section id="squad" className="py-20 bg-white">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="mb-16 text-center md:text-left">
-          <h2 className="text-4xl md:text-5xl font-bold text-purple">Meet Our Team</h2>
-          <div className="w-20 h-1.5 bg-heritage mt-4 rounded-full mx-auto md:mx-0"></div>
+    <section id="team" className="py-28 md:py-40">
+      <div className="wrap max-w-[64rem]">
+        <div className="flex items-center justify-between gap-6">
+          <h2 data-split className="title relative z-20">The students running it</h2>
+          <span data-dock data-turn="37.3" data-roll="-0.14" aria-hidden className="aspect-square w-24 shrink-0 md:w-48" />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-          {safeTeam.map((m, idx) => (
-            <div
-              key={idx}
-              className="group border border-gray-100 rounded-3xl p-8 flex flex-col items-center text-center hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 bg-white"
-              onMouseEnter={() => setHoveredId(idx)}
-              onMouseLeave={() => setHoveredId(null)}
-            >
-              {/* Image Container with Hover Quote */}
-              <div className="relative w-48 h-48 mb-6 rounded-full overflow-hidden border-4 border-gray-50 group-hover:border-heritage transition-colors">
-                <Image
-                  src={m.img}
-                  alt={m.name}
-                  fill
-                  className={`object-cover transition-opacity duration-300 ${hoveredId === idx ? 'opacity-20' : 'opacity-100'}`}
-                />
-                
-                {/* Hover Quote Overlay */}
-                <div
-                  className={`absolute inset-0 bg-heritage/90 flex items-center justify-center p-4 transition-opacity duration-300 ${hoveredId === idx ? 'opacity-100' : 'opacity-0'}`}
-                >
-                  <p className="text-white text-sm font-semibold italic">
-                    "{m.quote || 'Driving impact through innovation'}"
-                  </p>
-                </div>
+        <div className="relative z-20 mt-14 grid gap-5 md:grid-cols-2">
+          {TEAM.map((m, i) => (
+            <article data-fade key={m.name} className={`group ${i ? "md:mt-20" : ""}`}>
+              <div className="relative aspect-square overflow-hidden rounded-3xl bg-[#1b1a1f]">
+                {m.img ? (
+                  <Image src={m.img} alt={m.name} fill sizes="(min-width: 768px) 470px, 100vw" className="object-cover grayscale transition duration-700 group-hover:grayscale-0" />
+                ) : (
+                  <span aria-hidden className="grid h-full place-items-center font-serif text-9xl text-white/70 transition-colors duration-700 group-hover:text-heritage">{m.name.split(" ").map((w) => w[0]).join("")}</span>
+                )}
               </div>
-
-              {/* Name */}
-              <h3 className="text-2xl font-bold text-midnight">{m.name}</h3>
-
-              {/* Role */}
-              {m.role && (
-                <p className="text-heritage font-semibold text-sm uppercase mt-2 tracking-wide">
-                  {m.role}
-                </p>
-              )}
-
-              {/* LinkedIn Icon */}
-              {m.linkedin && m.linkedin !== '#' && (
-                <a
-                  href={m.linkedin.startsWith('http') ? m.linkedin : `https://${m.linkedin}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-5 inline-flex items-center justify-center w-10 h-10 border-2 border-heritage rounded-full text-heritage hover:bg-heritage hover:text-white transition-all"
-                  title="LinkedIn Profile"
-                >
-                  <Linkedin size={20} />
-                </a>
-              )}
-            </div>
+              <div className="mt-5 flex items-center justify-between gap-4">
+                <div>
+                  <h3 className="font-serif text-3xl md:text-4xl">{m.name}</h3>
+                  <p className="text-white/60">{m.role}</p>
+                  {m.quote && <p className="mt-2 text-white/70">“{m.quote}”</p>}
+                </div>
+                {m.linkedin && (
+                  <a href={m.linkedin} target="_blank" rel="noopener noreferrer" aria-label={`${m.name} on LinkedIn`} className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-white/30 transition-colors hover:bg-white hover:text-ink">
+                    <Linkedin size={20} />
+                  </a>
+                )}
+              </div>
+            </article>
           ))}
         </div>
       </div>

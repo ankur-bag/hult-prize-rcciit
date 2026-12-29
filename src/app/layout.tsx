@@ -1,14 +1,10 @@
 import type { Metadata } from "next";
-import { Figtree } from "next/font/google"; 
+import { Instrument_Sans, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 
-// Configure the Figtree font
-const figtree = Figtree({
-  subsets: ["latin"],
-  variable: "--font-figtree", // This matches your tailwind.config.ts
-  display: "swap",
-  weight: ["300", "400", "500", "600", "700", "800", "900"],
-});
+// Instrument Sans stands in for Neue (Haas) Grotesk, which needs a paid licence.
+const sans = Instrument_Sans({ subsets: ["latin"], variable: "--font-grotesk", display: "swap" });
+const serif = Instrument_Serif({ subsets: ["latin"], variable: "--font-instrument-serif", weight: "400", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Hult Prize - RCC Institute of Information Technology",
@@ -21,11 +17,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="scroll-smooth">
-      {/* Apply the font variable globally */}
-      <body className={`${figtree.variable} font-figtree antialiased`}>
-        {children}
-      </body>
+    <html lang="en" className={`${sans.variable} ${serif.variable}`}>
+      <body className="antialiased">{children}</body>
     </html>
   );
 }
