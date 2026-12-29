@@ -1,135 +1,114 @@
-'use client';
-
-import React, { useState, useEffect } from 'react';
-import Image from 'next/image'; // The professional way to load images
+"use client";
+import React, { useState, useEffect, useRef } from "react";
+import Image from "next/image";
 
 const navItems = [
-  { id: 'home', label: 'Home' },
-  { id: 'about', label: 'About' },
-  { id: 'squad', label: 'Meet Our Squad' },
-  { id: 'partner', label: 'Partner With Us' },
-  { id: 'resources', label: 'Resources' },
-  { id: 'contact', label: 'Contact' },
+  { id: "about", label: "About" },
+  { id: "how", label: "How it works" },
+  { id: "team", label: "Team" },
+  { id: "partner", label: "Partner" },
+  { id: "contact", label: "Contact" },
 ];
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
-  const [activeLink, setActiveLink] = useState('');
+  const [active, setActive] = useState("");
+  const [hidden, setHidden] = useState(false);
+  const [solid, setSolid] = useState(false);
+  const [time, setTime] = useState("");
+  const [hover, setHover] = useState("");
+  const links = useRef<HTMLElement>(null);
+  const pill = useRef<HTMLSpanElement>(null);
 
-  const handleLinkClick = (id: string) => {
-    setActiveLink(id);
-    setOpen(false);
-  };
-
-  // Intersection Observer for scroll tracking
+  // One pill glides to the link you point at, and rests on the section you are in
   useEffect(() => {
+    const el = pill.current!;
+    const link = links.current!.querySelector<HTMLElement>(`a[href="#${hover || active}"]`);
+    // appear in place rather than sliding in from the far left
+    el.style.transitionProperty = el.style.opacity === "1" ? "translate, width, opacity, background-color" : "opacity";
+    el.style.opacity = link ? "1" : "0";
+    el.dataset.hover = String(Boolean(hover));
+    if (!link) return;
+    el.style.translate = `${link.offsetLeft}px 0`;
+    el.style.width = `${link.offsetWidth}px`;
+  }, [hover, active]);
+
+  useEffect(() => {
+    const tick = () => setTime(new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date()));
+    tick();
+    const id = setInterval(tick, 10_000);
+    return () => clearInterval(id);
+  }, []);
+
+  // Get out of the way on the way down, come back on the way up
+  useEffect(() => {
+    let last = scrollY;
+    const onScroll = () => {
+      if (Math.abs(scrollY - last) < 8) return;
+      setHidden(scrollY > last && scrollY > innerHeight * 3);
+      setSolid(scrollY > innerHeight * 2.4);
+      last = scrollY;
+    };
     const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveLink(entry.target.id);
-          }
-        });
-      },
-      {
-        threshold: 0.3, // Trigger when 30% of section is visible
-      }
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+      { rootMargin: "-50% 0px -50% 0px" },
     );
-
-    // Observe all sections
-    navItems.forEach((item) => {
-      const section = document.getElementById(item.id);
-      if (section) {
-        observer.observe(section);
-      }
-    });
-
+    document.querySelectorAll("main section[id]").forEach((s) => observer.observe(s));
+    addEventListener("scroll", onScroll, { passive: true });
     return () => {
-      navItems.forEach((item) => {
-        const section = document.getElementById(item.id);
-        if (section) {
-          observer.unobserve(section);
-        }
-      });
+      observer.disconnect();
+      removeEventListener("scroll", onScroll);
     };
   }, []);
 
-  return (
-    <header className="fixed w-full top-0 z-50 bg-blackish shadow-md">
-      <div className="max-w-7xl mx-auto px-6 py-2 flex items-center justify-between">
-        
-        {/* Logo Section */}
-        <div className="flex items-center gap-3">
-          {/* Ensure 'logo.png' is inside your public folder! */}
-          <div className="relative h-12 w-12 md:h-14 md:w-14">
-            <Image 
-              src="/logo.png" 
-              alt="Hult Prize Logo" 
-              fill
-              className="object-contain"
-              priority // Loads this immediately since it's above the fold
-            />
-          </div>
-          {/* Vertical Separator */}
-          <span className="h-8 w-px bg-gallery/30"></span>
-          
-          {/* University Name - Brand Compliant */}
-          <span className="text-gallery text-sm font-medium leading-tight max-w-[150px] md:max-w-none">
-            RCC Institute of Information Technology
-          </span>
-        </div>
+  useEffect(() => {
+    document.documentElement.classList.toggle("overflow-hidden", open);
+  }, [open]);
 
-        {/* Desktop Navigation */}
-        <nav className="hidden md:flex gap-6 items-center">
+  return (
+    <header
+      onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
+      onFocus={() => setHidden(false)}
+      className={`fixed inset-x-[var(--frame)] top-[var(--frame)] z-50 transition-transform duration-700 ease-[cubic-bezier(.16,1,.3,1)] ${hidden && !open ? "-translate-y-full" : ""}`}
+    >
+      <div className={`relative z-10 flex items-center justify-between gap-4 border-b border-white/15 px-5 py-3 text-sm transition-colors duration-500 md:px-8 ${solid && !open ? "bg-night/75 backdrop-blur-md" : ""}`}>
+        <a href="#home" onClick={() => setOpen(false)} className="flex items-center gap-3">
+          <Image src="/logo.webp" alt="Hult Prize RCCIIT, back to top" width={62} height={38} preload />
+          <span aria-hidden className="h-8 w-px bg-white/25" />
+          <Image src="/rcc_logo.png" alt="RCC Institute of Information Technology" width={25} height={44} preload />
+        </a>
+
+        <nav ref={links} aria-label="Main" onPointerLeave={() => setHover("")} onBlur={() => setHover("")} className="relative hidden gap-1 lg:flex">
+          <span ref={pill} aria-hidden className="absolute inset-y-0 left-0 rounded-full bg-white/10 opacity-0 duration-500 ease-[cubic-bezier(.34,1.25,.64,1)] data-[hover=true]:bg-heritage" />
           {navItems.map((n) => (
-            <a 
-              key={n.id} 
-              href={`#${n.id}`} 
-              onClick={() => handleLinkClick(n.id)}
-              className={`text-sm font-semibold transition-colors duration-200 ${
-                activeLink === n.id 
-                  ? 'text-heritage' 
-                  : 'text-gallery hover:text-heritage'
-              }`}
+            <a
+              key={n.id}
+              href={`#${n.id}`}
+              aria-current={active === n.id ? "location" : undefined}
+              onPointerEnter={() => setHover(n.id)}
+              onFocus={() => setHover(n.id)}
+              className="relative px-4 py-2 text-white/75 transition-colors duration-300 hover:text-white focus-visible:text-white aria-[current]:text-white"
             >
               {n.label}
             </a>
           ))}
         </nav>
 
-        {/* Mobile Menu Button */}
-        <div className="md:hidden">
-          <button 
-            onClick={() => setOpen(!open)} 
-            aria-label="Toggle menu" 
-            className="text-gallery focus:outline-none"
-          >
-            {open ? 'Close' : 'Menu'}
-          </button>
-        </div>
+        <p className="hidden tabular-nums text-white/70 lg:block">Kolkata {time}</p>
+        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="h-11 rounded-full border border-white/40 px-5 lg:hidden">
+          {open ? "Close" : "Menu"}
+        </button>
       </div>
 
-      {/* Mobile Dropdown */}
-      {open && (
-        <div className="md:hidden bg-blackish/95 border-t border-gallery/10 backdrop-blur-sm">
-          <div className="max-w-7xl mx-auto px-6 py-4 flex flex-col gap-3">
-            {navItems.map((n) => (
-              <a 
-                key={n.id} 
-                href={`#${n.id}`} 
-                onClick={() => handleLinkClick(n.id)}
-                className={`py-2 text-base transition-colors ${
-                  activeLink === n.id 
-                    ? 'text-heritage font-bold' 
-                    : 'text-gallery'
-                }`}
-              >
-                {n.label}
-              </a>
-            ))}
-          </div>
-        </div>
-      )}
+      <nav
+        aria-label="Main"
+        inert={!open}
+        className={`fixed inset-0 flex h-[100dvh] flex-col justify-center gap-3 bg-night px-8 transition-[clip-path] duration-700 ease-[cubic-bezier(.76,0,.24,1)] lg:hidden ${open ? "[clip-path:circle(150%_at_90%_5%)]" : "[clip-path:circle(0%_at_90%_5%)]"}`}
+      >
+        {navItems.map((n) => (
+          <a key={n.id} href={`#${n.id}`} onClick={() => setOpen(false)} className="font-serif text-5xl">{n.label}</a>
+        ))}
+      </nav>
     </header>
   );
 }
